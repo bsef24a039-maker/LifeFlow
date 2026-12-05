@@ -1,17 +1,7 @@
 
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  Pressable,
-  StyleSheet,
-  SafeAreaView,
-  ScrollView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import {View,Text,TextInput,Pressable,StyleSheet,SafeAreaView,
+       ScrollView,Alert, KeyboardAvoidingView, Platform,} from "react-native";
 
 export default function LoginScreen({ onCreateAccount }) {
   const [email, setEmail] = useState("");
@@ -29,7 +19,7 @@ export default function LoginScreen({ onCreateAccount }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Logo */}
+          {/* Logo and Heading */}
           <View style={styles.header}>
             <View style={styles.logoBox}>
               <Text style={styles.logoSymbol}>❧</Text>
@@ -57,7 +47,7 @@ export default function LoginScreen({ onCreateAccount }) {
                 <TextInput
                   style={styles.input}
                   placeholder="you@university.edu"
-                  placeholderTextColor="#89938B"
+                  placeholderTextColor="#9B8178"
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -74,7 +64,7 @@ export default function LoginScreen({ onCreateAccount }) {
                 <TextInput
                   style={styles.input}
                   placeholder="Enter your password"
-                  placeholderTextColor="#89938B"
+                  placeholderTextColor="#9B8178"
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry={!showPassword}
@@ -93,7 +83,10 @@ export default function LoginScreen({ onCreateAccount }) {
               <Pressable
                 style={styles.forgotButton}
                 onPress={() =>
-                  Alert.alert("Forgot Password", "Password recovery will be added later.")
+                  Alert.alert(
+                    "Forgot Password",
+                    "Password recovery will be added later."
+                  )
                 }
               >
                 <Text style={styles.forgotText}>
@@ -106,7 +99,10 @@ export default function LoginScreen({ onCreateAccount }) {
             <Pressable
               style={styles.loginButton}
               onPress={() =>
-                Alert.alert("LifeFlow", "Login functionality will be added later.")
+                Alert.alert(
+                  "LifeFlow",
+                  "Login functionality will be added later."
+                )
               }
             >
               <Text style={styles.loginButtonText}>Login</Text>
@@ -133,7 +129,10 @@ export default function LoginScreen({ onCreateAccount }) {
                 if (onCreateAccount) {
                   onCreateAccount();
                 } else {
-                  Alert.alert("LifeFlow", "Sign Up screen will be connected later.");
+                  Alert.alert(
+                    "LifeFlow",
+                    "Sign Up screen will be connected later."
+                  );
                 }
               }}
             >
@@ -152,7 +151,7 @@ export default function LoginScreen({ onCreateAccount }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#FAF9F2",
+    backgroundColor: "#FFF5E9",
   },
 
   container: {
@@ -170,10 +169,10 @@ const styles = StyleSheet.create({
   logoBox: {
     width: 64,
     height: 64,
-    borderRadius: 12,
-    backgroundColor: "#E6F0E5",
+    borderRadius: 16,
+    backgroundColor: "#F8DDE0",
     borderWidth: 1,
-    borderColor: "#DBE5DA",
+    borderColor: "#EED8D0",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
@@ -181,27 +180,27 @@ const styles = StyleSheet.create({
 
   logoSymbol: {
     fontSize: 39,
-    color: "#285943",
+    color: "#C94F70",
   },
 
   logoText: {
     fontSize: 20,
     fontWeight: "600",
-    color: "#285943",
+    color: "#922D50",
     marginBottom: 35,
   },
 
   heading: {
     fontSize: 28,
     fontWeight: "700",
-    color: "#29352F",
+    color: "#552338",
     marginBottom: 8,
     textAlign: "center",
   },
 
   subtitle: {
     fontSize: 14,
-    color: "#404941",
+    color: "#9B8178",
     textAlign: "center",
   },
 
@@ -211,8 +210,8 @@ const styles = StyleSheet.create({
 
   label: {
     fontSize: 13,
-    fontWeight: "500",
-    color: "#29352F",
+    fontWeight: "600",
+    color: "#552338",
     marginBottom: 8,
   },
 
@@ -220,23 +219,23 @@ const styles = StyleSheet.create({
     minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFAF5",
     borderWidth: 1,
-    borderColor: "#DBE5DA",
+    borderColor: "#EED8D0",
     borderRadius: 12,
     paddingHorizontal: 14,
   },
 
   inputIcon: {
     fontSize: 20,
-    color: "#285943",
+    color: "#C94F70",
     marginRight: 10,
   },
 
   input: {
     flex: 1,
     fontSize: 14,
-    color: "#29352F",
+    color: "#552338",
     paddingVertical: 13,
   },
 
@@ -246,7 +245,7 @@ const styles = StyleSheet.create({
 
   eyeIcon: {
     fontSize: 20,
-    color: "#404941",
+    color: "#922D50",
   },
 
   forgotButton: {
@@ -257,13 +256,13 @@ const styles = StyleSheet.create({
 
   forgotText: {
     fontSize: 13,
-    fontWeight: "500",
-    color: "#285943",
+    fontWeight: "600",
+    color: "#C94F70",
   },
 
   loginButton: {
     height: 52,
-    backgroundColor: "#285943",
+    backgroundColor: "#922D50",
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -286,12 +285,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "#DBE5DA",
+    backgroundColor: "#EED8D0",
   },
 
   orText: {
     fontSize: 12,
-    color: "#404941",
+    color: "#9B8178",
     fontWeight: "500",
   },
 
@@ -302,15 +301,15 @@ const styles = StyleSheet.create({
 
   footerText: {
     fontSize: 14,
-    color: "#404941",
+    color: "#9B8178",
   },
 
   createButton: {
     width: "100%",
     minHeight: 52,
-    backgroundColor: "#E6F0E5",
+    backgroundColor: "#F8DDE0",
     borderWidth: 1,
-    borderColor: "#DBE5DA",
+    borderColor: "#EED8D0",
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
@@ -319,6 +318,6 @@ const styles = StyleSheet.create({
   createButtonText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#285943",
+    color: "#922D50",
   },
 });
