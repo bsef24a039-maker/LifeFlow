@@ -1,16 +1,7 @@
 
 import { useState } from "react";
-import {
-  Alert,
-  Modal,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import {Alert, Modal,SafeAreaView,ScrollView,StyleSheet,
+        Text,TextInput,TouchableOpacity, View,} from "react-native";
 
 export default function Planner() {
   const [tasks, setTasks] = useState([
@@ -59,14 +50,15 @@ export default function Planner() {
   const [resetVisible, setResetVisible] = useState(false);
   const [resetDate, setResetDate] = useState("2026-12-05");
 
-  // Calculate progress
+  // Calculate completed tasks
   const completedTasks = tasks.filter(
     (task) => task.completed
   ).length;
 
-  const progress = tasks.length
-    ? (completedTasks / tasks.length) * 100
-    : 0;
+  // Calculate progress percentage
+  const progress = tasks.length === 0
+    ? 0
+    : Math.round((completedTasks / tasks.length) * 100);
 
   // Open Add Task Modal
   function openAddTask() {
@@ -220,14 +212,9 @@ export default function Planner() {
             </Text>
           </View>
 
-          <View style={styles.progressBar}>
-            <View
-              style={[
-                styles.progressFill,
-                { width: `${progress}%` },
-              ]}
-            />
-          </View>
+          <Text style={styles.progressText}>
+            {progress}% Completed
+          </Text>
         </View>
 
         {/* Task List */}
@@ -541,15 +528,10 @@ const styles = StyleSheet.create({
     color: "#9B8178",
     fontSize: 12,
   },
-  progressBar: {
-    height: 8,
-    backgroundColor: "#F8DDE0",
-    borderRadius: 5,
-  },
-  progressFill: {
-    height: 8,
-    backgroundColor: "#922D50",
-    borderRadius: 5,
+  progressText: {
+    color: "#922D50",
+    fontSize: 14,
+    fontWeight: "bold",
   },
   listHeader: {
     flexDirection: "row",

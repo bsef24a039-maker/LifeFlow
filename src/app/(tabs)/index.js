@@ -1,5 +1,6 @@
+
 import React, { useState } from "react";
-import {View,Text,ScrollView,TouchableOpacity,StyleSheet,SafeAreaView, Alert,} from "react-native";
+import {View,Text, ScrollView,TouchableOpacity,StyleSheet, SafeAreaView,Alert,} from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "../../context/AuthContext";
 import TaskCard from "../../components/TaskCard";
@@ -35,13 +36,17 @@ export default function Dashboard() {
     },
   ]);
 
-  const completedTasks = tasks.filter((task) => task.done).length;
+  // Calculate completed tasks
+  const completedTasks = tasks.filter(
+    (task) => task.done
+  ).length;
 
-  const progress =
-    tasks.length === 0
-      ? 0
-      : Math.round((completedTasks / tasks.length) * 100);
+  // Calculate progress percentage
+  const progress = tasks.length === 0
+    ? 0
+    : Math.round((completedTasks / tasks.length) * 100);
 
+  // Complete Task
   const toggleTask = (id) => {
     setTasks(
       tasks.map((task) =>
@@ -52,10 +57,12 @@ export default function Dashboard() {
     );
   };
 
+  // Delete Task
   const deleteTask = (id) => {
     setTasks(tasks.filter((task) => task.id !== id));
   };
 
+  // Logout
   const handleLogout = () => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
       { text: "Cancel", style: "cancel" },
@@ -77,6 +84,7 @@ export default function Dashboard() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
+        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.greeting}>
@@ -96,6 +104,7 @@ export default function Dashboard() {
           </TouchableOpacity>
         </View>
 
+        {/* Welcome Card */}
         <View style={styles.welcomeCard}>
           <View style={styles.welcomeText}>
             <Text style={styles.welcomeTitle}>
@@ -108,16 +117,15 @@ export default function Dashboard() {
           <Text style={styles.welcomeIcon}>✦</Text>
         </View>
 
+        {/* Progress */}
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
-            <Text style={styles.sectionTitle}>Today's Progress</Text>
-            <Text style={styles.progressNumber}>{progress}%</Text>
-          </View>
-
-          <View style={styles.progressBackground}>
-            <View
-              style={[styles.progressFill, { width: `${progress}%` }]}
-            />
+            <Text style={styles.sectionTitle}>
+              Today's Progress
+            </Text>
+            <Text style={styles.progressNumber}>
+              {progress}%
+            </Text>
           </View>
 
           <Text style={styles.progressCaption}>
@@ -125,11 +133,18 @@ export default function Dashboard() {
           </Text>
         </View>
 
+       
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Today's Tasks</Text>
+          <Text style={styles.sectionTitle}>
+            Today's Tasks
+          </Text>
 
-          <TouchableOpacity onPress={() => router.push("/planner")}>
-            <Text style={styles.seeAll}>View Planner →</Text>
+          <TouchableOpacity
+            onPress={() => router.push("/planner")}
+          >
+            <Text style={styles.seeAll}>
+              View Planner →
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -258,21 +273,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
   },
-  progressBackground: {
-    height: 9,
-    backgroundColor: "#F8DDE0",
-    borderRadius: 10,
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: 9,
-    backgroundColor: "#C94F70",
-    borderRadius: 10,
-  },
   progressCaption: {
     color: "#9B8178",
     fontSize: 11,
-    marginTop: 10,
   },
   sectionHeader: {
     flexDirection: "row",
