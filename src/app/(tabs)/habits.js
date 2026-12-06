@@ -1,42 +1,70 @@
 
-import React, { useState } from "react";
-import {View,Text,ScrollView,TouchableOpacity,TextInput, Modal,Alert,StyleSheet,SafeAreaView,} from "react-native";
-
-const today = new Date().toISOString().split("T")[0];
+import { useState } from "react";
+import { Alert, Modal, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, } from "react-native";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function getDateString(date) {
+
+  return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+}
+function getMonday(date) {
+  const monday = new Date(date);
+  const day = monday.getDay();
+  const difference = day === 0 ? -6 : 1 - day;
+
+  monday.setDate(monday.getDate() + difference);
+  return monday;
+}
+
+function getWeekDates() {
+  const monday = getMonday(new Date());
+
+  return days.map((day, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+
+    return {
+      name: day,
+      date: getDateString(date),
+      number: date.getDate(),
+    };
+  });
+}
+
+const weekDates = getWeekDates();
+const today = getDateString(new Date());
 
 const initialHabits = [
   {
     id: "1",
-    title: "Wake up early",
-    description: "Start the day on time",
+    title: "Drink 8 glasses of water",
+    description: "Stay hydrated throughout the day",
     frequency: "Daily",
     selectedDays: days,
-    completedDates: [],
+    completedDates: [today],
   },
   {
     id: "2",
-    title: "Drink enough water",
-    description: "Stay hydrated",
+    title: "Read for 20 minutes",
+    description: "Spend some time reading",
     frequency: "Daily",
     selectedDays: days,
     completedDates: [],
   },
   {
     id: "3",
-    title: "Study for 2 hours",
-    description: "Focus on your studies",
+    title: "Exercise",
+    description: "Keep your body active",
     frequency: "Weekdays",
     selectedDays: ["Mon", "Tue", "Wed", "Thu", "Fri"],
     completedDates: [],
   },
 ];
 
-const frequencies = ["Daily", "Weekdays", "Weekends", "Custom"];
-
 export default function Habits() {
   const [habits, setHabits] = useState(initialHabits);
+  const [selectedDate, setSelectedDate] = useState(today);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -46,40 +74,46 @@ export default function Habits() {
   const [frequency, setFrequency] = useState("Daily");
   const [selectedDays, setSelectedDays] = useState(days);
 
-  const todayName = days[(new Date().getDay() + 6) % 7];
+  const selectedDayName = days[
+    new Date(selectedDate + "T00:00:00").getDay() === 0
+      ? 6
+      : new Date(selectedDate + "T00:00:00").getDay() - 1
+  ];
 
   const todayHabits = habits.filter((habit) =>
-    habit.selectedDays.includes(todayName)
+    habit.selectedDays.includes(selectedDayName)
   );
 
   const completedCount = todayHabits.filter((habit) =>
-    habit.completedDates.includes(today)
+    habit.completedDates.includes(selectedDate)
   ).length;
 
-  const progress =
-    todayHabits.length === 0
-      ? 0
-      : Math.round((completedCount / todayHabits.length) * 100);
+  const totalCount = todayHabits.length;
 
-  const openAddModal = () => {
+  const percentage =
+    totalCount === 0
+      ? 0
+      : Math.round((completedCount / totalCount) * 100);
+
+  function openAddModal() {
     setEditingId(null);
     setTitle("");
     setDescription("");
     setFrequency("Daily");
     setSelectedDays(days);
     setModalVisible(true);
-  };
+  }
 
-  const openEditModal = (habit) => {
+  function openEditModal(habit) {
     setEditingId(habit.id);
     setTitle(habit.title);
     setDescription(habit.description);
     setFrequency(habit.frequency);
     setSelectedDays(habit.selectedDays);
     setModalVisible(true);
-  };
+  }
 
-  const changeFrequency = (value) => {
+  function changeFrequency(value) {
     setFrequency(value);
 
     if (value === "Daily") {
@@ -91,28 +125,28 @@ export default function Habits() {
     } else {
       setSelectedDays([]);
     }
-  };
+  }
 
-  const toggleDay = (day) => {
-    setSelectedDays((previous) =>
-      previous.includes(day)
-        ? previous.filter((item) => item !== day)
-        : [...previous, day]
-    );
-  };
+  function toggleDay(day) {
+    if (selectedDays.includes(day)) {
+      setSelectedDays(selectedDays.filter((item) => item !== day));
+    } else {
+      setSelectedDays([...selectedDays, day]);
+    }
+  }
 
-  const saveHabit = () => {
-    if (!title.trim()) {
-      Alert.alert("Missing Information", "Please enter a habit title.");
+  function saveHabit() {
+    if (title.trim() === "") {
+      Alert.alert("Missing title", "Please enter a habit name.");
       return;
     }
 
     if (selectedDays.length === 0) {
-      Alert.alert("Select Days", "Please select at least one day.");
+      Alert.alert("Select days", "Please select at least one day.");
       return;
     }
 
-    const habit = {
+    const newHabit = {
       id: editingId || Date.now().toString(),
       title: title.trim(),
       description: description.trim(),
@@ -122,38 +156,42 @@ export default function Habits() {
     };
 
     if (editingId) {
-      setHabits((previous) =>
-        previous.map((item) =>
-          item.id === editingId
-            ? { ...habit, completedDates: item.completedDates }
-            : item
+      setHabits(
+        habits.map((habit) =>
+          habit.id === editingId
+            ? { ...newHabit, completedDates: habit.completedDates }
+            : habit
         )
       );
     } else {
-      setHabits((previous) => [...previous, habit]);
+      setHabits([...habits, newHabit]);
     }
 
     setModalVisible(false);
-  };
+  }
 
-  const toggleCompletion = (id) => {
-    setHabits((previous) =>
-      previous.map((habit) => {
-        if (habit.id !== id) return habit;
+  function toggleCompletion(habitId) {
+    setHabits(
+      habits.map((habit) => {
+        if (habit.id !== habitId) {
+          return habit;
+        }
 
-        const alreadyCompleted = habit.completedDates.includes(today);
+        const isCompleted = habit.completedDates.includes(selectedDate);
+
+        const updatedDates = isCompleted
+          ? habit.completedDates.filter((date) => date !== selectedDate)
+          : [...habit.completedDates, selectedDate];
 
         return {
           ...habit,
-          completedDates: alreadyCompleted
-            ? habit.completedDates.filter((date) => date !== today)
-            : [...habit.completedDates, today],
+          completedDates: updatedDates,
         };
       })
     );
-  };
+  }
 
-  const deleteHabit = (id) => {
+  function deleteHabit(habitId) {
     Alert.alert(
       "Delete Habit",
       "Are you sure you want to delete this habit?",
@@ -163,167 +201,220 @@ export default function Habits() {
           text: "Delete",
           style: "destructive",
           onPress: () => {
-            setHabits((previous) =>
-              previous.filter((habit) => habit.id !== id)
-            );
+            setHabits(habits.filter((habit) => habit.id !== habitId));
           },
         },
       ]
     );
-  };
+  }
 
-  const getFrequencyText = (habit) => {
-    return habit.frequency === "Custom"
-      ? habit.selectedDays.join(", ")
-      : habit.frequency;
-  };
+  function getWeekCompletion(habit) {
+    return weekDates.map((day) =>
+      habit.completedDates.includes(day.date)
+    );
+  }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.heading}>My Habits</Text>
-          <Text style={styles.subtitle}>
-            Build routines, one day at a time
-          </Text>
-        </View>
-
-        <View style={styles.progressCard}>
-          <Text style={styles.progressLabel}>Today's progress</Text>
-
-          <View style={styles.progressInfo}>
-            <Text style={styles.progressNumber}>{progress}%</Text>
-            <Text style={styles.progressCount}>
-              {completedCount} of {todayHabits.length} completed
+          <View style={styles.headerText}>
+            <Text style={styles.heading}>Habit Tracker</Text>
+            <Text style={styles.subtitle}>
+              Small daily wins build big semester momentum.
             </Text>
           </View>
 
-          <View style={styles.progressBar}>
-            <View
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={openAddModal}
+          >
+            <Text style={styles.addButtonText}>+ Add</Text>
+          </TouchableOpacity>
+        </View>
+
+       
+        <View style={styles.weekContainer}>
+          {weekDates.map((day) => (
+            <TouchableOpacity
+              key={day.date}
               style={[
-                styles.progressFill,
-                { width: `${progress}%` },
+                styles.dayButton,
+                selectedDate === day.date && styles.selectedDay,
               ]}
-            />
-          </View>
+              onPress={() => setSelectedDate(day.date)}
+            >
+              <Text
+                style={[
+                  styles.dayName,
+                  selectedDate === day.date && styles.selectedDayText,
+                ]}
+              >
+                {day.name.substring(0, 1)}
+              </Text>
 
-          <Text style={styles.progressMessage}>
-            {todayHabits.length === 0
-              ? "No habits scheduled for today."
-              : progress === 100
-              ? "Amazing! All today's habits are complete."
-              : "Keep going! Every small step counts."}
-          </Text>
+              <Text
+                style={[
+                  styles.dayNumber,
+                  selectedDate === day.date && styles.selectedDayText,
+                ]}
+              >
+                {day.number}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
-        <View style={styles.habitsSection}>
-          <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>Your habits</Text>
-              <Text style={styles.sectionSubtitle}>
-                Mark each habit when you complete it
-              </Text>
-            </View>
 
-            <Text style={styles.habitCount}>
-              {habits.length} habits
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryDetails}>
+            <Text style={styles.summaryLabel}>
+              {selectedDate === today ? "Today's Habits" : "Daily Habits"}
+            </Text>
+
+            <Text style={styles.summaryCount}>
+              {completedCount} of {totalCount} completed
+            </Text>
+
+            <Text style={styles.summaryMessage}>
+              {percentage === 100
+                ? "Amazing! You completed all your habits."
+                : "Keep your healthy study rhythm going!"}
             </Text>
           </View>
 
-          {habits.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Text style={styles.emptyEmoji}>🌱</Text>
-              <Text style={styles.emptyTitle}>No habits yet</Text>
-              <Text style={styles.emptyText}>
-                Add your first habit and start building a routine.
-              </Text>
-            </View>
-          ) : (
-            habits.map((habit) => {
-              const isScheduledToday =
-                habit.selectedDays.includes(todayName);
+          <View style={styles.percentageCircle}>
+            <Text style={styles.percentageText}>{percentage}%</Text>
+          </View>
+        </View>
 
-              const isCompleted =
-                habit.completedDates.includes(today);
+        
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Your Habits</Text>
+          <Text style={styles.sectionCount}>
+            {totalCount} {totalCount === 1 ? "habit" : "habits"}
+          </Text>
+        </View>
 
-              return (
-                <View key={habit.id} style={styles.habitCard}>
-                  <View style={styles.habitDetails}>
-                    <Text style={styles.habitTitle}>
-                      {habit.title}
+        {todayHabits.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyEmoji}>🌷</Text>
+            <Text style={styles.emptyTitle}>No habits for this day</Text>
+            <Text style={styles.emptyText}>
+              Add a habit or choose another day to see your routine.
+            </Text>
+          </View>
+        ) : (
+          todayHabits.map((habit, index) => {
+            const isCompleted =
+              habit.completedDates.includes(selectedDate);
+
+            const weeklyProgress = getWeekCompletion(habit);
+
+            return (
+              <View key={habit.id} style={styles.habitCard}>
+                <View style={styles.habitTop}>
+                  <View
+                    style={[
+                      styles.habitIcon,
+                      index % 3 === 0
+                        ? styles.pinkIcon
+                        : index % 3 === 1
+                        ? styles.yellowIcon
+                        : styles.coralIcon,
+                    ]}
+                  >
+                    <Text style={styles.habitEmoji}>
+                      {index % 3 === 0
+                        ? "💧"
+                        : index % 3 === 1
+                        ? "📖"
+                        : "🌸"}
                     </Text>
+                  </View>
 
-                    {!!habit.description && (
-                      <Text style={styles.habitDescription}>
-                        {habit.description}
-                      </Text>
-                    )}
+                  <View style={styles.habitDetails}>
+                    <Text style={styles.habitTitle}>{habit.title}</Text>
+
+                    <Text style={styles.habitDescription}>
+                      {habit.description || habit.frequency}
+                    </Text>
 
                     <Text style={styles.frequencyText}>
-                      {getFrequencyText(habit)}
+                      {habit.frequency}
                     </Text>
-
-                    {!isScheduledToday && (
-                      <Text style={styles.notTodayText}>
-                        Not scheduled for today
-                      </Text>
-                    )}
                   </View>
 
-                  <View style={styles.habitActions}>
-                    <TouchableOpacity
+                  <TouchableOpacity
+                    style={[
+                      styles.checkButton,
+                      isCompleted && styles.completedButton,
+                    ]}
+                    onPress={() => toggleCompletion(habit.id)}
+                  >
+                    <Text
                       style={[
-                        styles.checkButton,
-                        isCompleted && styles.checkedButton,
-                        !isScheduledToday && styles.disabledButton,
+                        styles.checkText,
+                        isCompleted && styles.completedCheckText,
                       ]}
-                      disabled={!isScheduledToday}
-                      onPress={() => toggleCompletion(habit.id)}
                     >
-                      <Text
+                      {isCompleted ? "✓" : ""}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Weekly Completion Indicators */}
+                <View style={styles.weeklyRow}>
+                  <Text style={styles.weeklyLabel}>This week</Text>
+
+                  <View style={styles.weeklyDots}>
+                    {weeklyProgress.map((done, index) => (
+                      <View
+                        key={index}
                         style={[
-                          styles.checkText,
-                          isCompleted && styles.checkedText,
+                          styles.weekDot,
+                          done && styles.completedDot,
                         ]}
-                      >
-                        {isCompleted ? "✓" : "+"}
-                      </Text>
-                    </TouchableOpacity>
-
-                    <View style={styles.smallActions}>
-                      <TouchableOpacity
-                        onPress={() => openEditModal(habit)}
-                      >
-                        <Text style={styles.editText}>Edit</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        onPress={() => deleteHabit(habit.id)}
-                      >
-                        <Text style={styles.deleteText}>Delete</Text>
-                      </TouchableOpacity>
-                    </View>
+                      />
+                    ))}
                   </View>
                 </View>
-              );
-            })
-          )}
+
+               
+                <View style={styles.habitActions}>
+                  <TouchableOpacity
+                    onPress={() => openEditModal(habit)}
+                  >
+                    <Text style={styles.editText}>Edit</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => deleteHabit(habit.id)}
+                  >
+                    <Text style={styles.deleteText}>Delete</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })
+        )}
+
+        <View style={styles.encouragementCard}>
+          <Text style={styles.encouragementEmoji}>✨</Text>
+          <View style={styles.encouragementDetails}>
+            <Text style={styles.encouragementTitle}>
+              Every small step counts!
+            </Text>
+            <Text style={styles.encouragementText}>
+              Stay consistent and build habits one day at a time.
+            </Text>
+          </View>
         </View>
 
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={openAddModal}
-        >
-          <Text style={styles.addButtonText}>+ Add New Habit</Text>
-        </TouchableOpacity>
-
-        <View style={styles.tipCard}>
-          <Text style={styles.tipTitle}>A little reminder</Text>
-          <Text style={styles.tipText}>
-            Consistency matters more than perfection. Focus on building
-            habits that fit your daily routine.
-          </Text>
-        </View>
       </ScrollView>
 
       <Modal
@@ -332,88 +423,96 @@ export default function Habits() {
         animationType="slide"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <View style={styles.modalBackground}>
           <View style={styles.modalCard}>
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text style={styles.modalTitle}>
-                {editingId ? "Edit Habit" : "Create a Habit"}
-              </Text>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>
+                  {editingId ? "Edit Habit" : "Create a Habit"}
+                </Text>
 
-              <Text style={styles.inputLabel}>Habit title</Text>
+                <TouchableOpacity
+                  onPress={() => setModalVisible(false)}
+                >
+                  <Text style={styles.closeButton}>×</Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.inputLabel}>Habit Name</Text>
               <TextInput
                 style={styles.input}
+                placeholder="e.g. Read for 20 minutes"
+                placeholderTextColor="#B69A96"
                 value={title}
                 onChangeText={setTitle}
-                placeholder="e.g. Read for 20 minutes"
-                placeholderTextColor="#A98D87"
               />
 
-              <Text style={styles.inputLabel}>Description (optional)</Text>
+              <Text style={styles.inputLabel}>Description (Optional)</Text>
               <TextInput
                 style={styles.input}
+                placeholder="Add a short description"
+                placeholderTextColor="#B69A96"
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Add a short description"
-                placeholderTextColor="#A98D87"
               />
 
               <Text style={styles.inputLabel}>Frequency</Text>
+
               <View style={styles.frequencyOptions}>
-                {frequencies.map((item) => (
-                  <TouchableOpacity
-                    key={item}
-                    style={[
-                      styles.frequencyOption,
-                      frequency === item && styles.selectedFrequency,
-                    ]}
-                    onPress={() => changeFrequency(item)}
-                  >
-                    <Text
+                {["Daily", "Weekdays", "Weekends", "Custom"].map(
+                  (item) => (
+                    <TouchableOpacity
+                      key={item}
                       style={[
-                        styles.frequencyOptionText,
+                        styles.frequencyButton,
                         frequency === item &&
-                          styles.selectedFrequencyText,
+                          styles.selectedFrequency,
                       ]}
+                      onPress={() => changeFrequency(item)}
                     >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                      <Text
+                        style={[
+                          styles.frequencyButtonText,
+                          frequency === item &&
+                            styles.selectedFrequencyText,
+                        ]}
+                      >
+                        {item}
+                      </Text>
+                    </TouchableOpacity>
+                  )
+                )}
               </View>
 
-              <Text style={styles.inputLabel}>Choose days</Text>
-              <View style={styles.daysRow}>
-                {days.map((day) => (
-                  <TouchableOpacity
-                    key={day}
-                    style={[
-                      styles.dayButton,
-                      selectedDays.includes(day) &&
-                        styles.selectedDayButton,
-                    ]}
-                    onPress={() => {
-                      if (frequency === "Custom") {
-                        toggleDay(day);
-                      }
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.dayText,
-                        selectedDays.includes(day) &&
-                          styles.selectedDayText,
-                      ]}
-                    >
-                      {day}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              {frequency === "Custom" && (
+                <>
+                  <Text style={styles.inputLabel}>Choose Days</Text>
 
-              <Text style={styles.helperText}>
-                For Daily, Weekdays and Weekends, days are selected
-                automatically. Choose Custom to select your own days.
-              </Text>
+                  <View style={styles.customDays}>
+                    {days.map((day) => (
+                      <TouchableOpacity
+                        key={day}
+                        style={[
+                          styles.customDayButton,
+                          selectedDays.includes(day) &&
+                            styles.selectedCustomDay,
+                        ]}
+                        onPress={() => toggleDay(day)}
+                      >
+                        <Text
+                          style={[
+                            styles.customDayText,
+                            selectedDays.includes(day) &&
+                              styles.selectedCustomDayText,
+                          ]}
+                        >
+                          {day.substring(0, 1)}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </>
+              )}
 
               <TouchableOpacity
                 style={styles.saveButton}
@@ -422,13 +521,6 @@ export default function Habits() {
                 <Text style={styles.saveButtonText}>
                   {editingId ? "Save Changes" : "Create Habit"}
                 </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -439,151 +531,344 @@ export default function Habits() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#FFF5E9" },
-  header: { padding: 22, paddingBottom: 20 },
-  heading: { fontSize: 27, fontWeight: "bold", color: "#552338" },
-  subtitle: { color: "#9B8178", fontSize: 13, marginTop: 5 },
-  progressCard: {
-    backgroundColor: "#922D50",
-    marginHorizontal: 20,
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#FFF5E9",
+  },
+  container: {
     padding: 20,
-    borderRadius: 21,
+    paddingBottom: 115,
   },
-  progressLabel: { color: "#F8DDE0", fontSize: 13 },
-  progressInfo: {
+  header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 12,
-    marginBottom: 13,
+    marginBottom: 22,
   },
-  progressNumber: { color: "#FFFFFF", fontSize: 34, fontWeight: "bold" },
-  progressCount: { color: "#F8DDE0", fontSize: 11 },
-  progressBar: {
-    height: 10,
-    backgroundColor: "#6F2943",
-    borderRadius: 10,
-    overflow: "hidden",
+  headerText: {
+    flex: 1,
+    marginRight: 8,
   },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#F4D68A",
-    borderRadius: 10,
+  heading: {
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#552338",
   },
-  progressMessage: { color: "#FFFFFF", fontSize: 11, marginTop: 12 },
-  habitsSection: { marginHorizontal: 20, marginTop: 25 },
-  sectionHeader: {
+  subtitle: {
+    fontSize: 13,
+    color: "#9B8178",
+    marginTop: 5,
+    lineHeight: 19,
+  },
+  addButton: {
+    backgroundColor: "#922D50",
+    paddingHorizontal: 15,
+    paddingVertical: 11,
+    borderRadius: 25,
+  },
+  addButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  weekContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 14,
+    marginBottom: 20,
   },
-  sectionTitle: { fontSize: 18, fontWeight: "bold", color: "#552338" },
-  sectionSubtitle: { color: "#9B8178", fontSize: 11, marginTop: 5 },
-  habitCount: { color: "#9B8178", fontSize: 11 },
-  habitCard: {
+  dayButton: {
+    width: "13%",
+    paddingVertical: 10,
+    alignItems: "center",
+    borderRadius: 13,
     backgroundColor: "#FFFAF5",
-    borderRadius: 17,
     borderWidth: 1,
     borderColor: "#EED8D0",
-    padding: 15,
-    marginBottom: 12,
+  },
+  selectedDay: {
+    backgroundColor: "#922D50",
+    borderColor: "#922D50",
+  },
+  dayName: {
+    color: "#7A4755",
+    fontWeight: "700",
+    fontSize: 12,
+  },
+  dayNumber: {
+    color: "#552338",
+    fontWeight: "700",
+    fontSize: 13,
+    marginTop: 5,
+  },
+  selectedDayText: {
+    color: "#FFFFFF",
+  },
+  summaryCard: {
+    backgroundColor: "#FEF2D0",
+    borderColor: "#F4D68A",
+    borderWidth: 1,
+    borderRadius: 22,
+    padding: 18,
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: 25,
   },
-  habitDetails: { flex: 1, marginRight: 8 },
-  habitTitle: { color: "#552338", fontSize: 14, fontWeight: "bold" },
-  habitDescription: { color: "#9B8178", fontSize: 11, marginTop: 5 },
-  frequencyText: {
-    color: "#C94F70",
-    fontSize: 10,
-    fontWeight: "bold",
-    marginTop: 7,
+  summaryDetails: {
+    flex: 1,
+    marginRight: 10,
   },
-  notTodayText: { color: "#9B8178", fontSize: 10, marginTop: 5 },
-  habitActions: { alignItems: "center" },
-  checkButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1.5,
+  summaryLabel: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#552338",
+  },
+  summaryCount: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#552338",
+    marginTop: 6,
+  },
+  summaryMessage: {
+    fontSize: 12,
+    color: "#9B8178",
+    marginTop: 5,
+  },
+  percentageCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: "#FFFAF5",
+    borderWidth: 5,
     borderColor: "#C94F70",
     justifyContent: "center",
     alignItems: "center",
   },
-  checkedButton: { backgroundColor: "#C94F70" },
-  disabledButton: { opacity: 0.35 },
-  checkText: { color: "#922D50", fontSize: 19, fontWeight: "bold" },
-  checkedText: { color: "#FFFFFF" },
-  smallActions: { flexDirection: "row", gap: 10, marginTop: 10 },
-  editText: { color: "#922D50", fontSize: 10, fontWeight: "bold" },
-  deleteText: { color: "#C94F70", fontSize: 10, fontWeight: "bold" },
+  percentageText: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#922D50",
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#552338",
+  },
+  sectionCount: {
+    fontSize: 12,
+    color: "#9B8178",
+  },
+  habitCard: {
+    backgroundColor: "#FFFAF5",
+    borderWidth: 1,
+    borderColor: "#EED8D0",
+    borderRadius: 20,
+    padding: 14,
+    marginBottom: 12,
+  },
+  habitTop: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  habitIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  pinkIcon: {
+    backgroundColor: "#F8DDE0",
+  },
+  yellowIcon: {
+    backgroundColor: "#FEF2D0",
+  },
+  coralIcon: {
+    backgroundColor: "#F3A096",
+  },
+  habitEmoji: {
+    fontSize: 23,
+  },
+  habitDetails: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  habitTitle: {
+    color: "#552338",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  habitDescription: {
+    color: "#9B8178",
+    fontSize: 11,
+    marginTop: 4,
+  },
+  frequencyText: {
+    color: "#922D50",
+    fontSize: 10,
+    fontWeight: "700",
+    marginTop: 5,
+  },
+  checkButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: "#922D50",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  completedButton: {
+    backgroundColor: "#922D50",
+  },
+  checkText: {
+    color: "#922D50",
+    fontWeight: "800",
+    fontSize: 18,
+  },
+  completedCheckText: {
+    color: "#FFFFFF",
+  },
+  weeklyRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 15,
+  },
+  weeklyLabel: {
+    fontSize: 11,
+    color: "#9B8178",
+    fontWeight: "600",
+  },
+  weeklyDots: {
+    flexDirection: "row",
+    gap: 7,
+  },
+  weekDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: "#EED8D0",
+  },
+  completedDot: {
+    backgroundColor: "#922D50",
+  },
+  habitActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 20,
+    marginTop: 13,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F2E5DE",
+  },
+  editText: {
+    color: "#922D50",
+    fontWeight: "700",
+    fontSize: 12,
+  },
+  deleteText: {
+    color: "#BA4A4A",
+    fontWeight: "700",
+    fontSize: 12,
+  },
   emptyCard: {
     backgroundColor: "#FFFAF5",
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 25,
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#EED8D0",
   },
-  emptyEmoji: { fontSize: 32, marginBottom: 10 },
-  emptyTitle: { color: "#552338", fontSize: 16, fontWeight: "bold" },
+  emptyEmoji: {
+    fontSize: 35,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: "#552338",
+    marginTop: 10,
+  },
   emptyText: {
     color: "#9B8178",
     fontSize: 12,
     textAlign: "center",
     marginTop: 6,
+    lineHeight: 18,
   },
-  addButton: {
-    backgroundColor: "#922D50",
-    marginHorizontal: 20,
-    marginTop: 10,
-    padding: 16,
-    borderRadius: 15,
+  encouragementCard: {
+    flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "#F8DDE0",
+    padding: 16,
+    borderRadius: 18,
+    marginTop: 10,
   },
-  addButtonText: { color: "#FFFFFF", fontWeight: "bold", fontSize: 14 },
-  tipCard: {
-    backgroundColor: "#F4D68A",
-    marginHorizontal: 20,
-    marginTop: 18,
-    marginBottom: 28,
-    padding: 17,
-    borderRadius: 17,
+  encouragementEmoji: {
+    fontSize: 25,
+    marginRight: 12,
   },
-  tipTitle: { color: "#552338", fontSize: 14, fontWeight: "bold" },
-  tipText: { color: "#552338", fontSize: 12, lineHeight: 19, marginTop: 6 },
-  modalOverlay: {
+  encouragementDetails: {
     flex: 1,
-    backgroundColor: "rgba(45,20,30,0.45)",
+  },
+  encouragementTitle: {
+    color: "#552338",
+    fontWeight: "800",
+    fontSize: 13,
+  },
+  encouragementText: {
+    color: "#7A4755",
+    fontSize: 11,
+    marginTop: 4,
+    lineHeight: 17,
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: "rgba(40, 15, 25, 0.45)",
     justifyContent: "center",
     padding: 20,
   },
   modalCard: {
-    backgroundColor: "#FFF5E9",
-    borderRadius: 22,
-    padding: 20,
-    maxHeight: "90%",
+    backgroundColor: "#FFFAF5",
+    borderRadius: 24,
+    padding: 22,
+    maxHeight: "85%",
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
   },
   modalTitle: {
-    color: "#552338",
     fontSize: 21,
-    fontWeight: "bold",
-    marginBottom: 15,
+    fontWeight: "800",
+    color: "#552338",
+  },
+  closeButton: {
+    fontSize: 30,
+    color: "#922D50",
   },
   inputLabel: {
+    fontSize: 13,
+    fontWeight: "700",
     color: "#552338",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 7,
+    marginBottom: 8,
     marginTop: 12,
   },
   input: {
-    backgroundColor: "#FFFAF5",
+    backgroundColor: "#FFF5E9",
     borderWidth: 1,
     borderColor: "#EED8D0",
-    borderRadius: 11,
-    padding: 12,
+    borderRadius: 13,
+    padding: 13,
+    fontSize: 13,
     color: "#552338",
   },
   frequencyOptions: {
@@ -591,49 +876,62 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
   },
-  frequencyOption: {
-    backgroundColor: "#F8DDE0",
+  frequencyButton: {
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 9,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#EED8D0",
+    backgroundColor: "#FFF5E9",
   },
-  selectedFrequency: { backgroundColor: "#922D50" },
-  frequencyOptionText: {
-    color: "#922D50",
+  selectedFrequency: {
+    backgroundColor: "#922D50",
+    borderColor: "#922D50",
+  },
+  frequencyButtonText: {
+    color: "#7A4755",
     fontSize: 11,
     fontWeight: "600",
   },
-  selectedFrequencyText: { color: "#FFFFFF" },
-  daysRow: {
+  selectedFrequencyText: {
+    color: "#FFFFFF",
+  },
+  customDays: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: 5,
   },
-  dayButton: {
-    width: 35,
-    height: 35,
+  customDayButton: {
+    width: 36,
+    height: 36,
     borderRadius: 18,
-    backgroundColor: "#F8DDE0",
-    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#EED8D0",
     justifyContent: "center",
+    alignItems: "center",
   },
-  selectedDayButton: { backgroundColor: "#922D50" },
-  dayText: { color: "#922D50", fontSize: 11, fontWeight: "bold" },
-  selectedDayText: { color: "#FFFFFF" },
-  helperText: {
-    color: "#9B8178",
-    fontSize: 10,
-    lineHeight: 16,
-    marginTop: 9,
+  selectedCustomDay: {
+    backgroundColor: "#922D50",
+    borderColor: "#922D50",
+  },
+  customDayText: {
+    color: "#7A4755",
+    fontWeight: "700",
+  },
+  selectedCustomDayText: {
+    color: "#FFFFFF",
   },
   saveButton: {
     backgroundColor: "#922D50",
     padding: 15,
-    borderRadius: 13,
+    borderRadius: 25,
     alignItems: "center",
-    marginTop: 22,
+    marginTop: 25,
+    marginBottom: 8,
   },
-  saveButtonText: { color: "#FFFFFF", fontWeight: "bold" },
-  cancelButton: { padding: 13, alignItems: "center", marginBottom: 5 },
-  cancelButtonText: { color: "#9B8178", fontWeight: "600" },
+  saveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "800",
+  },
 });

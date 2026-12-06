@@ -84,7 +84,7 @@ export default function Dashboard() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
       >
-        {/* Header */}
+        
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.greeting}>
@@ -104,7 +104,6 @@ export default function Dashboard() {
           </TouchableOpacity>
         </View>
 
-        {/* Welcome Card */}
         <View style={styles.welcomeCard}>
           <View style={styles.welcomeText}>
             <Text style={styles.welcomeTitle}>
@@ -117,7 +116,7 @@ export default function Dashboard() {
           <Text style={styles.welcomeIcon}>✦</Text>
         </View>
 
-        {/* Progress */}
+       
         <View style={styles.progressCard}>
           <View style={styles.progressHeader}>
             <Text style={styles.sectionTitle}>

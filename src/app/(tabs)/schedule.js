@@ -1,7 +1,9 @@
 
 import { useState } from "react";
-import {Alert,  Modal, SafeAreaView,ScrollView, StyleSheet,
-         Text,TextInput, TouchableOpacity,View,} from "react-native";
+import {
+    Alert, Modal, SafeAreaView, ScrollView, StyleSheet,
+    Text, TextInput, TouchableOpacity, View,
+} from "react-native";
 
 // Get today's date
 const today = new Date().toISOString().split("T")[0];
@@ -235,7 +237,6 @@ export default function Schedule() {
           ))}
         </View>
 
-        {/* Date selection */}
         <View style={styles.dateCard}>
           <Text style={styles.sectionTitle}>Select Date</Text>
 
