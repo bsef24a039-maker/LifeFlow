@@ -88,9 +88,9 @@ export default function Dashboard() {
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.greeting}>
-              HELLO, {firstName.toUpperCase()}!
+              GOOD TO SEE YOU, {firstName.toUpperCase()}!
             </Text>
-            <Text style={styles.heading}>Your Dashboard</Text>
+            <Text style={styles.heading}>Welcome Back!</Text>
             <Text style={styles.subtitle}>
               Make today a little more productive.
             </Text>
